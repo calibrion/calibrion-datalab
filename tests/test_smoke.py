@@ -47,8 +47,6 @@ def test_quality_finds_planted_defects(ds):
     assert len(by_check["prompt_equals_response"]) == 1
     assert len(by_check["truncated_response"]) == 1
     assert len(by_check["length_outlier"]) >= 1
-    jury = next(s for s in report.summaries if s.check == "jury")
-    assert jury.skipped and "LLM" in jury.skipped
     assert report.n_flagged_rows >= 4
 
 
@@ -88,16 +86,16 @@ def test_jsonl_roundtrip_and_load(ds, tmp_path):
     p = ds.to_jsonl(tmp_path / "d.jsonl")
     again = load(str(p))
     assert len(again) == len(ds)
-    assert "_id" not in again.rows[0] or again.rows[0]["_id"]  # ids regenerated, not leaked
+    assert "_id" not in again.to_list()[0]                # ids never leak into exports
 
 
 def test_registries_list_builtins():
-    assert {"empty_field", "exact_duplicate", "jury"} <= set(CHECKS.names())
+    assert {"empty_field", "exact_duplicate"} <= set(CHECKS.names())
     assert {"dedupe", "drop_flagged"} <= set(FIXES.names())
 
 
 def test_cloud_backend_not_available(ds):
-    with pytest.raises(ValueError, match="cloud backend is not available"):
+    with pytest.raises(ValueError, match="not available yet"):
         ds.quality(backend="cloud")
 
 

@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from calibrion.backends import get_backend
-from calibrion.component import Registry
+from calibrion.backend import get_backend
+from calibrion.component import Fix, Registry
 from calibrion.dataset import Dataset
 from calibrion.findings import RepairLog, Report
-from calibrion.repair.base import Fix
-from calibrion.repair.fixes.drop import Dedupe, DropFlagged
+from calibrion.repair.drop import Dedupe, DropFlagged
 
 FIXES: Registry[Fix] = Registry("fix")
 FIXES.add(Dedupe, DropFlagged)
@@ -27,6 +26,3 @@ def run(ds: Dataset, report: Report, fixes: list[str | Fix] | None = None,
     log.n_after = len(current)
     current.name = f"{ds.name}:repaired"
     return current, log
-
-
-__all__ = ["FIXES", "Fix", "run"]

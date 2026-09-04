@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from calibrion.backends import get_backend
-from calibrion.component import Registry
+from calibrion.backend import get_backend
+from calibrion.component import Check, Registry
 from calibrion.dataset import Dataset
 from calibrion.findings import CheckSummary, Report
-from calibrion.quality.base import Check
-from calibrion.quality.checks.jury import Jury
-from calibrion.quality.checks.structure import (
+from calibrion.quality.structure import (
     EmptyField,
     ExactDuplicate,
     LengthOutlier,
@@ -17,7 +15,7 @@ from calibrion.quality.checks.structure import (
 )
 
 CHECKS: Registry[Check] = Registry("check")
-CHECKS.add(EmptyField, ExactDuplicate, PromptEqualsResponse, LengthOutlier, TruncatedResponse, Jury)
+CHECKS.add(EmptyField, ExactDuplicate, PromptEqualsResponse, LengthOutlier, TruncatedResponse)
 
 
 def run(ds: Dataset, checks: list[str | Check] | None = None, backend: str | None = None) -> Report:
@@ -30,10 +28,5 @@ def run(ds: Dataset, checks: list[str | Check] | None = None, backend: str | Non
             continue
         findings = list(be.run(check, ds))
         report.findings.extend(findings)
-        report.summaries.append(CheckSummary(
-            check.name, len(ds), len({f.row_id for f in findings}), notes=check.notes(ds, findings),
-        ))
+        report.summaries.append(CheckSummary(check.name, len(ds), len({f.row_id for f in findings})))
     return report
-
-
-__all__ = ["CHECKS", "Check", "run"]

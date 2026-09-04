@@ -141,17 +141,17 @@ Design rules for these objects:
 
 ## 5. Component abstractions
 
-All four component types share one base, `Component` (`name`, `requires`,
-`applies_to`, `default`, `skip_reason`, `run`). Each module has one subclass of it and
-one `Registry`. Built-ins are added explicitly in the module's `__init__`; third
-parties call `REGISTRY.add(MyCheck)`.
+All component types share one base, `Component` (`name`, `applies_to`, `default`,
+`skip_reason`, `run`), and all of them live in `component.py` so the abstractions
+are readable in one file. Each module owns one `Registry`; built-ins are added
+explicitly in the module's `__init__`, third parties call `CHECKS.add(MyCheck)`.
+`Generator` joins `component.py` when `build` starts.
 
 ```mermaid
 classDiagram
     class Component {
         <<abstract>>
         +name: str
-        +requires: set  llm | embeddings | none
         +applies_to: set of schema kinds
         +default: bool
         +skip_reason(ds) str
@@ -168,11 +168,8 @@ classDiagram
         +run(ds) list~float~
     }
     class Generator {
+        <<planned>>
         +run(source, spec, n) Iterable~Row~
-    }
-    class Source {
-        <<abstract>>
-        +chunks() Iterable~str~
     }
     class Registry {
         +add(*classes)
@@ -202,9 +199,10 @@ Why these shapes:
   says which check justified each change.
 - **Selectors return scores, not booleans.** Thresholding and top-k are done once in
   the operation, so every selector gets both for free.
-- **`requires` is declared, not discovered.** A check that needs an LLM says so.
-  The runner skips it with a clear message when no LLM is configured, instead of
-  failing halfway through.
+- **Skips are declared, not discovered.** `applies_to` says which schema kinds a
+  component handles; the runner skips the rest with a reason in the report. When
+  the first component needs an LLM or embeddings, a `requires` attribute joins it
+  and `skip_reason` grows one branch.
 - **The `Backend` protocol is one method, `run(component, *args)`.** `LocalBackend`
   calls `component.run(*args)`. `CloudBackend` (not yet written) will send the
   component name, its configuration, and the data to the Calibrion API and return
@@ -251,11 +249,12 @@ Tier 3, LLM jury, `pip install calibrion[llm]`, user's own keys.
 
 | Check | Flags | Status |
 |---|---|---|
-| `jury` | correctness, safety, helpfulness scores from N judges plus agreement | interface only |
+| `jury` | correctness, safety, helpfulness scores from N judges plus agreement | planned |
 | `preference_validity` | jury believes rejected is better than chosen | planned |
 
 The jury check is where the ongoing jury-agreement research lands. Its findings carry
-per-judge scores and an agreement value so disagreement itself is a signal.
+per-judge scores and an agreement value so disagreement itself is a signal. Planned
+constructor: `Jury(judges=[...], sample=500, threshold=0.5, min_agreement=0.6)`.
 
 The report renders to markdown and JSON now, HTML later. The HTML report is the
 shareable artefact and the main growth lever, so it gets real design attention once
@@ -306,30 +305,33 @@ free generators: output arrives with a quality report attached.
 
 | Component | Role | Status |
 |---|---|---|
-| `Source.text_files` | folder of `.md`/`.txt` | implemented |
-| `Source.jsonl` | existing rows as seed material | implemented |
+| `Source.text_files` | folder of `.md`/`.txt` | planned |
+| `Source.jsonl` | existing rows as seed material | planned |
 | `Source.x_export`, `Source.slack_export` | platform exports | planned |
 | `Generator.llm_sft` | prompt/response pairs grounded in a source chunk | planned |
 | `Generator.llm_preference` | chosen/rejected pairs with jury-verified ordering | planned |
 | `Generator.augment` | paraphrase or perturb an existing dataset | planned |
 
 `build` is last in the build order because it inherits the other three modules.
+Nothing of it is in the code yet; stubs that only raise were removed on purpose.
 
 ## 7. Cross-cutting
 
 ### 7.1 `llm`
 
-One small provider-agnostic client protocol: `complete(prompt, system=None, **kw) -> str`
-and `batch(prompts)`. The default implementation wraps `litellm` so users bring any
-key. Checks and fixes depend on the protocol, never on a provider SDK. This is what
-lets the cloud backend swap in its own routing later.
+Planned, arrives with the jury check. One small provider-agnostic client protocol:
+`complete(prompt, system=None, **kw) -> str` and `batch(prompts)`, default
+implementation over `litellm` so users bring any key. Checks and fixes depend on
+the protocol, never on a provider SDK, which is what lets the cloud backend swap in
+its own routing later. Concurrency lives in the client, not in each check.
 
 ### 7.2 `config`
 
 Reads `~/.calibrion/config.toml` and `CALIBRION_*` environment variables. Today it
-carries the default LLM model and embedding model. It also reserves `api_key` and
-`backend` keys and does nothing with them. This is the entire footprint of the
-future `calibrion login`; nothing else in the package should mention auth.
+carries `backend` and reserves `api_key`, which nothing uses. This is the entire
+footprint of the future `calibrion login`; nothing else in the package should
+mention auth. LLM and embedding model settings join it with the components that
+need them.
 
 ### 7.3 `cli`
 
@@ -360,14 +362,13 @@ plan checks.
 
 ## 9. Build order
 
-1. `Dataset`, `Schema`, `Report`, `Finding`, `Check` base, local backend, tier 1
-   checks, markdown report, CLI. **This is what exists now.**
-2. `Fix` base, `drop_flagged`, `dedupe`, `RepairLog`. **Exists now.**
-3. `Selector` base, `keyword`. **Exists now.** Then `embedding` and `classifier`.
-4. `llm` client, jury check, `preference_validity`, `rewrite_response`.
-5. HTML report. First public dataset audits published with it.
-6. `build`: sources, `llm_sft` generator, gating.
-7. Cloud backend and `login`, only once there is a cloud.
+1. Core objects, abstractions, local backend, tier 1 checks, drop and dedupe,
+   keyword selector, markdown report, CLI. **This is what exists now, ~1000 lines.**
+2. `embedding` selector and `embedding_outlier` check (first optional extra).
+3. `llm` client, jury check, `preference_validity`, `rewrite_response`.
+4. HTML report. First public dataset audits published with it.
+5. `build`: `Generator` base, sources, `llm_sft` generator, gating.
+6. Cloud backend and `login`, only once there is a cloud.
 
 ## 10. Non-goals for v0
 

@@ -6,7 +6,7 @@ import math
 import re
 from collections import Counter
 
-from calibrion.adapt.base import Selector
+from calibrion.component import Selector
 from calibrion.dataset import Dataset
 
 _TOKEN = re.compile(r"[a-z0-9]{2,}")

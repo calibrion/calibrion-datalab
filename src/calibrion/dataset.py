@@ -109,7 +109,8 @@ class Dataset:
     """An immutable, Arrow-backed table of rows with a detected schema.
 
     Every row carries a stable string `_id` (its original position) so findings
-    and repair logs stay valid after filtering. Operations return new Datasets.
+    and repair logs stay valid after filtering. Every transform returns a new
+    Dataset. Iterate for rows; `to_list()` materialises everything.
     """
 
     def __init__(self, data: hfd.Dataset | Iterable[Row], schema: Schema | None = None,
@@ -145,10 +146,6 @@ class Dataset:
             data = data.select(range(min(limit, len(data))))
         kw.setdefault("name", path.stem)
         return cls(data, **kw)
-
-    from_jsonl = from_file
-    from_parquet = from_file
-    from_csv = from_file
 
     @classmethod
     def from_hf(cls, repo: str, split: str = "train", limit: int | None = None,
@@ -190,11 +187,6 @@ class Dataset:
 
     # ---- container protocol ------------------------------------------
 
-    @property
-    def rows(self) -> list[Row]:
-        """All rows as dicts. Materialises the table; use iteration for large data."""
-        return self._data.to_list()
-
     def __len__(self) -> int:
         return len(self._data)
 
@@ -203,7 +195,7 @@ class Dataset:
 
     def __getitem__(self, i: int | slice) -> Row | Dataset:
         if isinstance(i, slice):
-            return self._derive(self._data.select(range(*i.indices(len(self)))))
+            return self.take(range(*i.indices(len(self))))
         return self._data[i]
 
     def __repr__(self) -> str:
@@ -231,13 +223,9 @@ class Dataset:
         with _quiet():
             return self._derive(self._data.filter(pred))
 
-    def map(self, fn: Callable[[Row], Row]) -> Dataset:
-        with _quiet():
-            return self._derive(self._data.map(fn))
-
-    def take(self, indices: Iterable[int]) -> Dataset:
+    def take(self, indices: Iterable[int], suffix: str | None = None) -> Dataset:
         """Rows at these positions, in this order."""
-        return self._derive(self._data.select(list(indices)))
+        return self._derive(self._data.select(list(indices)), suffix)
 
     def drop(self, ids: Iterable[str]) -> Dataset:
         ids = set(ids)
@@ -247,18 +235,9 @@ class Dataset:
             return self._derive(self._data.filter(
                 lambda batch: [i not in ids for i in batch[ID_FIELD]], batched=True))
 
-    def select(self, ids: Iterable[str]) -> Dataset:
-        ids = set(ids)
-        with _quiet():
-            return self._derive(self._data.filter(
-                lambda batch: [i in ids for i in batch[ID_FIELD]], batched=True))
-
     def sample(self, n: int, seed: int = 0) -> Dataset:
         idx = random.Random(seed).sample(range(len(self)), min(n, len(self)))
         return self._derive(self._data.select(sorted(idx)), "sample")
-
-    def add_column(self, name: str, values: list[Any]) -> Dataset:
-        return self._derive(self._data.add_column(name, values))
 
     # ---- operations: thin delegates, all logic lives in the modules ----
 

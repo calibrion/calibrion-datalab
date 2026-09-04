@@ -33,21 +33,37 @@ calibrion adapt train.jsonl --query "customer support for a bank" -k 5000
 
 ## Four modules
 
-| Module | What it does | Component |
-|---|---|---|
-| `quality` | finds defects and returns a `Report` | `Check` |
-| `repair` | acts on a report and returns a new `Dataset` plus a `RepairLog` | `Fix` |
-| `adapt` | keeps the part of a large dataset that matches your domain | `Selector` |
-| `build` | turns raw material into rows that arrive with a quality report | `Source`, `Generator` |
+| Module | What it does | Component | Status |
+|---|---|---|---|
+| `quality` | finds defects and returns a `Report` | `Check` | tier 1 checks |
+| `repair` | acts on a report and returns a new `Dataset` plus a `RepairLog` | `Fix` | drop, dedupe |
+| `adapt` | keeps the part of a large dataset that matches your domain | `Selector` | keyword |
+| `build` | turns raw material into rows that arrive with a quality report | `Generator` | designed, not started |
 
 See [DESIGN.md](DESIGN.md) for the architecture, the full list of planned checks and
 fixes, and the build order.
 
 ## Status
 
-Pre-alpha. The core objects, the local backend, the tier 1 checks, the drop and dedupe
-fixes, and the keyword selector work today. Embedding checks, the LLM jury, and the
-generators are next. Everything in this repository is Apache 2.0.
+Pre-alpha. About a thousand lines: the core objects, the local backend, the tier 1
+checks, the drop and dedupe fixes, and the keyword selector. Embedding checks, the LLM
+jury, and `build` are next. Everything in this repository is Apache 2.0.
+
+```
+src/calibrion/
+├── dataset.py       Dataset, Schema           the object everything takes and returns
+├── findings.py      Report, Finding, RepairLog, Change   plain-JSON outputs
+├── component.py     Component, Check, Fix, Selector, Registry   the abstractions
+├── backend.py       Backend protocol, LocalBackend        the open/paid seam
+├── config.py        ~/.calibrion/config.toml
+├── cli.py           calibrion quality | repair | adapt
+├── quality/         run() + CHECKS registry; structure.py holds the checks
+├── repair/          run() + FIXES registry;  drop.py holds the fixes
+└── adapt/           run() + SELECTORS registry; keyword.py holds the selector
+```
+
+To add a check: subclass `Check` in `quality/`, implement `run`, add it to `CHECKS`.
+Same pattern for a `Fix` or a `Selector`.
 
 ## Development
 
