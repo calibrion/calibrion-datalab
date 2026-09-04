@@ -1,0 +1,43 @@
+name: publish
+
+# Pushing a tag like v0.2.0 builds and publishes that version to PyPI.
+# Auth is PyPI Trusted Publishing (OIDC): no token stored anywhere.
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Tag must match pyproject version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(uv version --short)"
+          if [ "$tag" != "$version" ]; then
+            echo "tag v$tag does not match pyproject version $version"; exit 1
+          fi
+      - run: uv sync --group dev
+      - run: uv run pytest -q
+      - run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi            # must exist in repo settings; PyPI trusts this name
+    permissions:
+      id-token: write            # OIDC token for Trusted Publishing
+    steps:
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: uv publish --trusted-publishing always

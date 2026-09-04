@@ -28,7 +28,7 @@ calibrion = "calibrion.cli:main"
 
 [project.urls]
 Homepage = "https://www.calibrion.ai/data-lab"
-Repository = "https://github.com/calibrion-ai/calibrion"
+Repository = "https://github.com/calibrion/calibrion-datalab"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
