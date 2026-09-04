@@ -1,0 +1,46 @@
+[project]
+name = "calibrion"
+version = "0.2.0.dev0"
+description = "Calibrion Data Lab: assess, repair, adapt, and build training datasets before you train."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Meghdad Farahmand", email = "meghdad@calibrion.ai" }]
+requires-python = ">=3.11"
+keywords = ["datasets", "data-quality", "fine-tuning", "llm", "post-training"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Core has no required dependencies on purpose: `pip install calibrion` must be instant.
+dependencies = []
+
+[project.optional-dependencies]
+hf = ["datasets>=2.19"]
+embeddings = ["sentence-transformers>=3.0", "numpy>=1.26"]
+llm = ["litellm>=1.40"]
+all = ["calibrion[hf,embeddings,llm]"]
+
+[project.scripts]
+calibrion = "calibrion.cli:main"
+
+[project.urls]
+Homepage = "https://www.calibrion.ai/data-lab"
+Repository = "https://github.com/calibrion-ai/calibrion"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["uv_build>=0.8.10,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
