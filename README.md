@@ -56,3 +56,19 @@ uv sync --group dev
 uv run pytest
 uv run ruff check src tests
 ```
+
+## Versioning and releases
+
+Versions follow [Semantic Versioning](https://semver.org) with
+[PEP 440](https://peps.python.org/pep-0440/) syntax for pre-releases. Before 1.0,
+minor bumps may break the API.
+
+```bash
+uv version --bump patch      # 0.2.0 -> 0.2.1   bug fixes
+uv version --bump minor      # 0.2.0 -> 0.3.0   new checks, fixes, selectors
+uv version --bump major      # 0.2.0 -> 1.0.0   breaking changes (after 1.0)
+uv version 0.3.0a1           # explicit pre-release
+```
+
+A pushed tag matching the version (`v0.3.0`) publishes to PyPI. Full steps in
+[RELEASING.md](RELEASING.md).

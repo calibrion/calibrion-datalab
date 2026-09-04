@@ -8,10 +8,15 @@
     subset = ds.adapt(query="customer support for a bank")
 """
 
+from importlib.metadata import PackageNotFoundError, version
+
 from calibrion.dataset import Dataset, Schema
 from calibrion.findings import Change, Finding, RepairLog, Report, Severity
 
-__version__ = "0.2.0.dev0"
+try:
+    __version__ = version("calibrion")   # single source of truth: pyproject.toml
+except PackageNotFoundError:             # running from a checkout without install
+    __version__ = "0.0.0+unknown"
 __all__ = ["Change", "Dataset", "Finding", "RepairLog", "Report", "Schema", "Severity", "load"]
 
 

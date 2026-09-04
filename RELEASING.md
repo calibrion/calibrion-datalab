@@ -1,7 +1,26 @@
 # Releasing
 
-Versions follow [SemVer](https://semver.org). While the API is settling, minor
-bumps may break things; that stops at 1.0.
+Versions follow [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+Patch for bug fixes, minor for new checks, fixes, selectors, or generators, major
+for breaking changes. While the API is settling (before 1.0), minor bumps may break
+things too. Pre-release and dev suffixes follow [PEP 440](https://peps.python.org/pep-0440/)
+(`0.3.0a1`, `0.3.0rc1`, `0.3.0.dev0`). The bump command is
+[`uv version`](https://docs.astral.sh/uv/guides/package/#updating-your-version).
+
+## Bumping the version
+
+```bash
+uv version --short           # show the current version
+uv version --bump patch      # 0.2.0 -> 0.2.1
+uv version --bump minor      # 0.2.0 -> 0.3.0
+uv version --bump major      # 0.2.0 -> 1.0.0
+uv version 0.3.0a1           # set an explicit (pre-release) version
+```
+
+`uv version` edits `pyproject.toml` and the lockfile. That is the only place the
+version lives; `calibrion.__version__` reads it from the installed package metadata.
+
+## Publishing a release
 
 ```bash
 uv version --bump patch      # or minor / major; edits pyproject.toml
