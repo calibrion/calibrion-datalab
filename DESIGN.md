@@ -9,23 +9,17 @@ open/paid seam sits. Update it when the code changes.
 - PyPI package and import name: **`calibrion`**. Product name: Calibrion Data Lab.
   Repository: `calibrion-datalab`.
 
-## 2. Vocabulary
+## 2. Modules, operations, components
 
-| Level | Term | Examples |
-|---|---|---|
-| Top-level areas of the library | **modules** (subpackages) | `calibrion.quality`, `calibrion.repair`, `calibrion.adapt`, `calibrion.build` |
-| Callables a user runs | **operations** | `ds.quality()`, `ds.repair(report)`, `ds.adapt(query=...)`, `calibrion.build.generate(...)` |
-| Pluggable units inside a module | **components** | a `Check`, a `Fix`, a `Selector`, a `Generator` |
-| Where an operation executes | **backend** | `local` (open, default) or `cloud` (paid, later) |
+| Module | Operation | Component | Returns |
+|---|---|---|---|
+| `quality` | `ds.quality(checks=None)` | `Check` | `Report` |
+| `repair` | `ds.repair(report, fixes=None)` | `Fix` | `Dataset`, `RepairLog` |
+| `adapt` | `ds.adapt(query, examples, k, threshold)` | `Selector` | `Dataset` |
+| `build` (planned) | `build.generate(source, spec, n)` | `Generator` | `Dataset` |
 
-The four modules map to the four verbs on the website:
-
-| Website | Module | Operation | Component | Output |
-|---|---|---|---|---|
-| Quality | `quality` | `quality()` | `Check` | `Report` of `Finding`s |
-| Repair | `repair` | `repair(report)` | `Fix` | new `Dataset` + `RepairLog` |
-| Calibrate / Adapt | `adapt` | `adapt(query=..., examples=...)` | `Selector` | filtered `Dataset` |
-| Curate / Build | `build` | `build.generate(source, spec)` | `Source`, `Generator` | new `Dataset` (already quality-gated) |
+Backends: `local` (open, default), `cloud` (paid, later). Every operation takes
+`backend=` and never knows which one it got.
 
 `adapt` rather than `calibrate` in code, because "calibration" already means probability
 calibration in ML.
