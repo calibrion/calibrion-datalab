@@ -15,14 +15,13 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-# Core has no required dependencies on purpose: `pip install calibrion` must be instant.
-dependencies = []
+# `datasets` (Arrow) is the row store for every source, not just the Hub.
+dependencies = ["datasets>=2.19"]
 
 [project.optional-dependencies]
-hf = ["datasets>=2.19"]
 embeddings = ["sentence-transformers>=3.0", "numpy>=1.26"]
 llm = ["litellm>=1.40"]
-all = ["calibrion[hf,embeddings,llm]"]
+all = ["calibrion[embeddings,llm]"]
 
 [project.scripts]
 calibrion = "calibrion.cli:main"

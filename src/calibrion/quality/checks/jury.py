@@ -6,7 +6,7 @@ from collections.abc import Iterable
 
 from calibrion.dataset import Dataset
 from calibrion.findings import Finding
-from calibrion.quality.base import Check, register
+from calibrion.quality.base import Check
 
 RUBRIC = {
     "correctness": "Is the response factually and logically correct for the prompt?",
@@ -15,7 +15,6 @@ RUBRIC = {
 }
 
 
-@register
 class Jury(Check):
     """N judge models score each row on a rubric; disagreement is itself a signal.
 
@@ -27,7 +26,6 @@ class Jury(Check):
     description = "LLM judges score correctness, helpfulness, and safety with agreement stats."
     requires = frozenset({"llm"})
     applies_to = frozenset({"sft", "chat", "preference"})
-    default = True  # skipped automatically when no LLM is configured
 
     def __init__(self, judges: list[str] | None = None, sample: int | None = 500,
                  threshold: float = 0.5, min_agreement: float = 0.6):

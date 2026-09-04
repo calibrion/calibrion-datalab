@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from pathlib import Path
 from typing import ClassVar
 
+from calibrion.component import Component
 from calibrion.dataset import Row
-
-_GENERATORS: dict[str, type[Generator]] = {}
 
 
 class Source(ABC):
@@ -35,8 +35,7 @@ class TextFilesSource(Source):
             for p in sorted(self.folder.rglob(pat)):
                 text = p.read_text(errors="ignore")
                 for i in range(0, len(text), self.max_chars):
-                    chunk = text[i:i + self.max_chars].strip()
-                    if chunk:
+                    if chunk := text[i:i + self.max_chars].strip():
                         yield chunk
 
 
@@ -50,32 +49,14 @@ class JsonlSource(Source):
         self.field = field
 
     def chunks(self) -> Iterable[str]:
-        import json
-
         for line in self.path.read_text().splitlines():
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            yield str(row[self.field]) if self.field else json.dumps(row, ensure_ascii=False)
+            if line.strip():
+                row = json.loads(line)
+                yield str(row[self.field]) if self.field else json.dumps(row, ensure_ascii=False)
 
 
-class Generator(ABC):
+class Generator(Component):
     """Turns source chunks plus a spec into training rows."""
 
-    name: ClassVar[str]
-    description: ClassVar[str] = ""
-    requires: ClassVar[frozenset[str]] = frozenset()
-
     @abstractmethod
-    def generate(self, source: Source, spec: dict, n: int) -> Iterable[Row]: ...
-
-
-def register(cls: type[Generator]) -> type[Generator]:
-    _GENERATORS[cls.name] = cls
-    return cls
-
-
-def get_generator(name: str, **kw) -> Generator:
-    if name not in _GENERATORS:
-        raise KeyError(f"Unknown generator {name!r}. Available: {', '.join(sorted(_GENERATORS))}")
-    return _GENERATORS[name](**kw)
+    def run(self, source: Source, spec: dict, n: int) -> Iterable[Row]: ...

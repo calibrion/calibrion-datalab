@@ -1,4 +1,4 @@
-"""Baseline selector: term overlap. No dependencies. A floor, not the goal."""
+"""Baseline selector: term overlap. No optional dependencies. A floor, not the goal."""
 
 from __future__ import annotations
 
@@ -6,23 +6,23 @@ import math
 import re
 from collections import Counter
 
-from calibrion.adapt.base import Selector, register
+from calibrion.adapt.base import Selector
 from calibrion.dataset import Dataset
 
 _TOKEN = re.compile(r"[a-z0-9]{2,}")
-_STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are", "be", "by", "as", "at", "from", "this", "that", "it"}
+_STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are",
+         "be", "by", "as", "at", "from", "this", "that", "it"}
 
 
 def _tokens(text: str) -> list[str]:
     return [t for t in _TOKEN.findall(text.lower()) if t not in _STOP]
 
 
-@register
 class KeywordSelector(Selector):
     name = "keyword"
     description = "TF-IDF-weighted overlap between the query/examples and each row."
 
-    def score(self, ds: Dataset) -> list[float]:
+    def run(self, ds: Dataset) -> list[float]:
         fields = ds.schema.content_fields()
         docs = [_tokens(" ".join(ds.text(r, f) for f in fields)) for r in ds]
 

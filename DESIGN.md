@@ -6,15 +6,10 @@ open/paid seam sits. Update it when the code changes.
 
 ## 1. Naming
 
-- PyPI package and import name: **`calibrion`**. Already reserved on PyPI.
-- Product name: Calibrion Data Lab. Repository name: `calibrion-datalab` for now.
-- Why not `calibrion-data-lab` on PyPI: it is longer to type, `import calibrion_data_lab`
-  is ugly, and every comparable tool uses the company name (`wandb`, `promptfoo`,
-  `cleanlab`, `ragas`). The product name lives in the README and docs, not the import.
+- PyPI package and import name: **`calibrion`**. Product name: Calibrion Data Lab.
+  Repository: `calibrion-datalab`.
 
 ## 2. Vocabulary
-
-"Endpoint" is an HTTP term. In a library the correct words are:
 
 | Level | Term | Examples |
 |---|---|---|
@@ -32,8 +27,8 @@ The four modules map to the four verbs on the website:
 | Calibrate / Adapt | `adapt` | `adapt(query=..., examples=...)` | `Selector` | filtered `Dataset` |
 | Curate / Build | `build` | `build.generate(source, spec)` | `Source`, `Generator` | new `Dataset` (already quality-gated) |
 
-`adapt` rather than `calibrate` in code: "calibration" already means probability
-calibration in ML and would confuse users. The website can keep both words.
+`adapt` rather than `calibrate` in code, because "calibration" already means probability
+calibration in ML.
 
 ## 3. Big picture
 
@@ -65,6 +60,11 @@ flowchart LR
 Everything flows through one object, `Dataset`. Each operation takes a `Dataset`
 and returns either a `Report` or a new `Dataset`. Datasets are immutable: repair
 returns a new one plus a log of what changed, so nothing is silently rewritten.
+
+The methods on `Dataset` are two-line delegates. All logic lives in the module:
+`ds.quality()` calls `calibrion.quality.run(ds)`, and both spellings are public. The
+modules can grow without `Dataset` growing, the same way `DataFrame.plot()` delegates
+to pandas' plotting package.
 
 ## 4. Core objects
 
@@ -126,12 +126,13 @@ classDiagram
 
 Design rules for these objects:
 
-- **`Dataset` wraps plain rows** (`list[dict]`). No pandas or Arrow in the core.
-  Adapters to Hugging Face `datasets` and pandas are optional extras. Reason: zero
-  required dependencies keeps `pip install calibrion` instant, and rows-as-dicts is
-  what every fine-tuning API consumes anyway.
-- **Every row has a stable `_id`.** Findings, fixes, and logs reference rows by id,
-  never by position, so reports stay valid after filtering.
+- **`Dataset` is an Arrow table** via the Hugging Face `datasets` library, whatever
+  the source: local JSONL, CSV, Parquet, a Python list, a pandas DataFrame, or a Hub
+  repo. Large files are memory-mapped, not loaded. `datasets` is the one required
+  dependency. pandas is an adapter (`to_pandas`, `from_pandas`), not the store.
+- **Every row has a stable `_id`** (its original position, as a string). Findings,
+  fixes, and logs reference rows by id, never by position, so reports stay valid
+  after filtering and across reloads of the same file.
 - **`Schema` is detected once and overridable.** Checks ask the schema "which field is
   the response" instead of guessing column names themselves.
 - **`Report` and `RepairLog` are plain JSON.** They are the objects the hosted
@@ -140,50 +141,55 @@ Design rules for these objects:
 
 ## 5. Component abstractions
 
-Each module has exactly one abstract base class and a registry. New components are
-added by subclassing and registering; no other file changes.
+All four component types share one base, `Component` (`name`, `requires`,
+`applies_to`, `default`, `skip_reason`, `run`). Each module has one subclass of it and
+one `Registry`. Built-ins are added explicitly in the module's `__init__`; third
+parties call `REGISTRY.add(MyCheck)`.
 
 ```mermaid
 classDiagram
-    class Check {
+    class Component {
         <<abstract>>
         +name: str
         +requires: set  llm | embeddings | none
         +applies_to: set of schema kinds
+        +default: bool
+        +skip_reason(ds) str
+        +run(...)
+    }
+    class Check {
         +run(ds) Iterable~Finding~
     }
     class Fix {
-        <<abstract>>
-        +name: str
         +consumes: set of check names
-        +apply(ds, report) tuple~rows, changes~
+        +run(ds, report) tuple~Dataset, changes~
     }
     class Selector {
-        <<abstract>>
-        +name: str
-        +score(ds) list~float~
+        +run(ds) list~float~
     }
     class Generator {
-        <<abstract>>
-        +name: str
-        +generate(source, spec, n) Iterable~Row~
+        +run(source, spec, n) Iterable~Row~
     }
     class Source {
         <<abstract>>
         +chunks() Iterable~str~
     }
+    class Registry {
+        +add(*classes)
+        +get(name) Component
+        +resolve(names_or_instances) list
+    }
     class Backend {
         <<protocol>>
         +name: str
-        +run_checks(ds, checks) Report
-        +run_fixes(ds, report, fixes) tuple
-        +run_selector(ds, selector) list~float~
-        +run_generator(source, generator, spec, n) Dataset
+        +run(component, *args) Any
     }
-    Backend ..> Check
-    Backend ..> Fix
-    Backend ..> Selector
-    Backend ..> Generator
+    Component <|-- Check
+    Component <|-- Fix
+    Component <|-- Selector
+    Component <|-- Generator
+    Registry o-- Component
+    Backend ..> Component : runs
 ```
 
 Why these shapes:
@@ -199,16 +205,20 @@ Why these shapes:
 - **`requires` is declared, not discovered.** A check that needs an LLM says so.
   The runner skips it with a clear message when no LLM is configured, instead of
   failing halfway through.
-- **The `Backend` protocol is the open/paid seam.** `LocalBackend` runs components in
-  process. `CloudBackend` (not yet written) will send the dataset and component
-  names to the Calibrion API and return the same `Report`/`Dataset` types. The
-  operations never know which one they are talking to.
+- **The `Backend` protocol is one method, `run(component, *args)`.** `LocalBackend`
+  calls `component.run(*args)`. `CloudBackend` (not yet written) will send the
+  component name, its configuration, and the data to the Calibrion API and return
+  the same types. Orchestration (which checks, building the `Report`) stays in the
+  module; the backend only executes. A fifth module needs no backend change.
 
 ## 6. The four modules in detail
 
 ### 6.1 `quality`
 
 `quality(ds, checks=None, backend=None) -> Report`
+
+`run` resolves names to `Check` instances, asks each for a `skip_reason`, hands the
+rest to the backend one at a time, and assembles the `Report` from the findings.
 
 Three tiers of checks, in cost order. The default set is tier 1 plus whatever tier 2
 and 3 the environment supports.
@@ -328,6 +338,13 @@ future `calibrion login`; nothing else in the package should mention auth.
 one-command demo works. Later `calibrion login` and `calibrion push` join here.
 
 ## 8. Open/paid seam
+
+Nothing server-side lives in this repository: no users, sessions, database, or HTTP
+API. Those belong to the cloud service, a separate deployment that the `CloudBackend`
+talks to over HTTP. The existing Django backend in `calibrion-monorepo` (users,
+organisations, permissions, invitations) is the natural home for it when the time
+comes. The library's only preparation is the `Backend` protocol and plain-JSON
+`Report`/`RepairLog` objects.
 
 | Open (this repository) | Paid (later, not in this repository) |
 |---|---|

@@ -1,20 +1,19 @@
 # calibrion
 
-**Calibrion Data Lab.** Assess, repair, adapt, and build training datasets before you train.
+**Calibrion Data Lab.** Assess, repair, adapt, and build training datasets before you train models.
 
-Models are programmed by their data, and nobody debugs the data before they run it.
-`calibrion` is the open-source library for doing exactly that, from a laptop, with your
-own LLM keys.
+Models are programmed by their data, and few debug the data before they run it. `calibrion` providers the right tools and methods to audit, analyze repair, your dataset before you use it for training or as evaluation benchmark.
 
 ```bash
-pip install calibrion            # zero dependencies
-pip install "calibrion[all]"     # + Hugging Face datasets, embeddings, LLM judges
+pip install calibrion
+pip install "calibrion[all]"     # + embeddings and LLM judges
 ```
 
 ```python
 from calibrion import Dataset
 
 ds = Dataset.from_hf("allenai/tulu-3-sft-mixture", split="train", limit=50_000)
+# or Dataset.from_file("train.parquet"), from_list(rows), from_pandas(df)
 
 report = ds.quality()                 # duplicates, empties, truncation, outliers, LLM jury
 print(report.to_markdown())

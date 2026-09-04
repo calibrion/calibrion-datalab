@@ -3,18 +3,37 @@
 from __future__ import annotations
 
 from calibrion.backends import get_backend
+from calibrion.component import Registry
 from calibrion.dataset import Dataset
-from calibrion.findings import Report
-from calibrion.quality.base import Check, all_checks, get_check, register, resolve
-from calibrion.quality.checks import jury as _jury  # noqa: F401
+from calibrion.findings import CheckSummary, Report
+from calibrion.quality.base import Check
+from calibrion.quality.checks.jury import Jury
+from calibrion.quality.checks.structure import (
+    EmptyField,
+    ExactDuplicate,
+    LengthOutlier,
+    PromptEqualsResponse,
+    TruncatedResponse,
+)
 
-# Import for side effect: register built-in checks.
-from calibrion.quality.checks import structure as _structure  # noqa: F401
+CHECKS: Registry[Check] = Registry("check")
+CHECKS.add(EmptyField, ExactDuplicate, PromptEqualsResponse, LengthOutlier, TruncatedResponse, Jury)
 
 
 def run(ds: Dataset, checks: list[str | Check] | None = None, backend: str | None = None) -> Report:
     """Run checks and return a Report. `checks=None` runs the default set."""
-    return get_backend(backend).run_checks(ds, resolve(checks))
+    be = get_backend(backend)
+    report = Report(dataset=ds.name, n_rows=len(ds), schema=vars(ds.schema), backend=be.name)
+    for check in CHECKS.resolve(checks):
+        if reason := check.skip_reason(ds):
+            report.summaries.append(CheckSummary(check.name, len(ds), 0, skipped=reason))
+            continue
+        findings = list(be.run(check, ds))
+        report.findings.extend(findings)
+        report.summaries.append(CheckSummary(
+            check.name, len(ds), len({f.row_id for f in findings}), notes=check.notes(ds, findings),
+        ))
+    return report
 
 
-__all__ = ["Check", "all_checks", "get_check", "register", "run"]
+__all__ = ["CHECKS", "Check", "run"]

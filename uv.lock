@@ -225,10 +225,12 @@ wheels = [
 name = "calibrion"
 version = "0.2.0.dev0"
 source = { editable = "." }
+dependencies = [
+    { name = "datasets" },
+]
 
 [package.optional-dependencies]
 all = [
-    { name = "datasets" },
     { name = "litellm" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -238,9 +240,6 @@ embeddings = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "sentence-transformers" },
-]
-hf = [
-    { name = "datasets" },
 ]
 llm = [
     { name = "litellm" },
@@ -254,13 +253,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "calibrion", extras = ["hf", "embeddings", "llm"], marker = "extra == 'all'" },
-    { name = "datasets", marker = "extra == 'hf'", specifier = ">=2.19" },
+    { name = "calibrion", extras = ["embeddings", "llm"], marker = "extra == 'all'" },
+    { name = "datasets", specifier = ">=2.19" },
     { name = "litellm", marker = "extra == 'llm'", specifier = ">=1.40" },
     { name = "numpy", marker = "extra == 'embeddings'", specifier = ">=1.26" },
     { name = "sentence-transformers", marker = "extra == 'embeddings'", specifier = ">=3.0" },
 ]
-provides-extras = ["hf", "embeddings", "llm", "all"]
+provides-extras = ["embeddings", "llm", "all"]
 
 [package.metadata.requires-dev]
 dev = [

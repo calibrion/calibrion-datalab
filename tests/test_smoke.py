@@ -5,8 +5,8 @@ import json
 import pytest
 
 from calibrion import Dataset, Report, Severity, load
-from calibrion.quality import all_checks
-from calibrion.repair import all_fixes
+from calibrion.quality import CHECKS
+from calibrion.repair import FIXES
 
 
 def make_rows():
@@ -92,8 +92,8 @@ def test_jsonl_roundtrip_and_load(ds, tmp_path):
 
 
 def test_registries_list_builtins():
-    assert {"empty_field", "exact_duplicate", "jury"} <= set(all_checks())
-    assert {"dedupe", "drop_flagged"} <= set(all_fixes())
+    assert {"empty_field", "exact_duplicate", "jury"} <= set(CHECKS.names())
+    assert {"dedupe", "drop_flagged"} <= set(FIXES.names())
 
 
 def test_cloud_backend_not_available(ds):

@@ -1,4 +1,4 @@
-"""Tier 1 checks: deterministic, no dependencies."""
+"""Tier 1 checks: deterministic, no optional dependencies."""
 
 from __future__ import annotations
 
@@ -7,12 +7,11 @@ import re
 import statistics
 from collections.abc import Iterable
 
-from calibrion.dataset import ID_FIELD, Dataset
+from calibrion.dataset import ID_FIELD, Dataset, flatten
 from calibrion.findings import Finding, Severity
-from calibrion.quality.base import Check, register
+from calibrion.quality.base import Check
 
 
-@register
 class EmptyField(Check):
     name = "empty_field"
     description = "A content field is missing, empty, or whitespace."
@@ -26,7 +25,6 @@ class EmptyField(Check):
                                   f"field {f!r} is empty", field=f)
 
 
-@register
 class ExactDuplicate(Check):
     name = "exact_duplicate"
     description = "Row content is identical to an earlier row (after whitespace normalisation)."
@@ -47,7 +45,6 @@ class ExactDuplicate(Check):
                 seen[k] = row[ID_FIELD]
 
 
-@register
 class PromptEqualsResponse(Check):
     name = "prompt_equals_response"
     description = "The response is a copy of the prompt."
@@ -60,7 +57,6 @@ class PromptEqualsResponse(Check):
                 yield Finding(self.name, row[ID_FIELD], Severity.ERROR, "response equals prompt")
 
 
-@register
 class LengthOutlier(Check):
     name = "length_outlier"
     description = "Content length is far from the dataset's typical length (robust z-score)."
@@ -71,15 +67,16 @@ class LengthOutlier(Check):
     def run(self, ds: Dataset) -> Iterable[Finding]:
         if len(ds) < self.min_rows:
             return
+        ids = ds.ids()
         for f in ds.schema.content_fields():
-            lengths = [len(ds.text(r, f)) for r in ds]
+            lengths = [len(flatten(v)) for v in ds.column(f)]
             med = statistics.median(lengths)
             mad = statistics.median(abs(x - med) for x in lengths) or 1.0
-            for row, n in zip(ds, lengths):
+            for row_id, n in zip(ids, lengths):
                 z = 0.6745 * (n - med) / mad
                 extreme = n > med * self.min_ratio or n < med / self.min_ratio
                 if abs(z) > self.z_threshold and extreme:
-                    yield Finding(self.name, row[ID_FIELD], Severity.WARNING,
+                    yield Finding(self.name, row_id, Severity.WARNING,
                                   f"{f!r} length {n} chars, robust z={z:.1f} (median {med:.0f})",
                                   score=abs(z), field=f, details={"length": n, "median": med})
 
@@ -87,7 +84,6 @@ class LengthOutlier(Check):
 _TERMINAL = re.compile(r"[.!?…)\]}\"'`*_]\s*$|```\s*$|\n\s*$")
 
 
-@register
 class TruncatedResponse(Check):
     name = "truncated_response"
     description = "Response ends mid-sentence or inside an unclosed code fence."
