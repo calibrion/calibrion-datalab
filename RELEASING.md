@@ -18,7 +18,7 @@ uv version 0.3.0a1           # set an explicit (pre-release) version
 ```
 
 `uv version` edits `pyproject.toml` and the lockfile. That is the only place the
-version lives; `calibrion.__version__` reads it from the installed package metadata.
+version lives; `calibrion_datalab.__version__` reads it from the installed package metadata.
 
 ## Publishing a release
 
@@ -34,7 +34,9 @@ Pre-releases use PEP 440 suffixes: `uv version 0.3.0a1`, tag `v0.3.0a1`.
 
 ## One-time setup (Trusted Publishing)
 
-1. On PyPI, open the `calibrion` project, Manage, Publishing, and add a GitHub
+1. On PyPI, open Publishing in your account settings and add a pending publisher for the
+   project `calibrion-datalab` (it is not registered yet; once it exists, this is under
+   the project's Manage, Publishing). Add a GitHub
    publisher: owner, repository, workflow `publish.yml`, environment `pypi`.
 2. On GitHub, Settings, Environments, create `pypi`. Optionally require a reviewer,
    which makes every release a one-click approval.

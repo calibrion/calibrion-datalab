@@ -1,4 +1,4 @@
-"""calibrion CLI: thin wrappers over the operations so the one-command demo works."""
+"""calibrion-datalab CLI: thin wrappers over the operations so the one-command demo works."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from calibrion import __version__, load
-from calibrion.findings import Report
+from calibrion_datalab import __version__, load
+from calibrion_datalab.findings import Report
 
 
 def _quality(a: argparse.Namespace) -> int:
@@ -42,8 +42,8 @@ def _adapt(a: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="calibrion", description="Calibrion Data Lab")
-    p.add_argument("--version", action="version", version=f"calibrion {__version__}")
+    p = argparse.ArgumentParser(prog="calibrion-datalab", description="Calibrion Data Lab")
+    p.add_argument("--version", action="version", version=f"calibrion-datalab {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def common(sp: argparse.ArgumentParser) -> None:

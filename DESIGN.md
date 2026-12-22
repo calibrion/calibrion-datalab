@@ -1,13 +1,20 @@
 # Calibrion Data Lab: library design
 
-Status: draft v0, September 2026. This is the working design for the open-source
-`calibrion` package. It describes what exists, what is planned, and where the
-open/paid seam sits. Update it when the code changes.
+> **December 2026: this design is frozen.** The repository is now organised around
+> studies: a method enters the package when a study has used it (see `README.md` and
+> `studies/README.md`). What is described below exists and is tested, but is not being
+> extended, and its planned parts (embedding checks, the LLM jury, `build`, the cloud
+> backend) are not scheduled. The package was renamed from `calibrion` to
+> `calibrion-datalab` (import `calibrion_datalab`); the name `calibrion` is kept for the
+> platform's client. Examples below still use the old import name.
+
+Status: draft v0, September 2026. This was the working design for the open-source
+package. It describes what exists, what was planned, and where the open/paid seam sits.
 
 ## 1. Naming
 
-- PyPI package and import name: **`calibrion`**. Product name: Calibrion Data Lab.
-  Repository: `calibrion-datalab`.
+- PyPI package: **`calibrion-datalab`**, import name `calibrion_datalab` (until December
+  2026: `calibrion`). Product name: Calibrion Data Lab. Repository: `calibrion-datalab`.
 
 ## 2. Modules, operations, components
 

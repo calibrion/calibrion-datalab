@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from calibrion.backend import get_backend
-from calibrion.component import Fix, Registry
-from calibrion.dataset import Dataset
-from calibrion.findings import RepairLog, Report
-from calibrion.repair.drop import Dedupe, DropFlagged
+from calibrion_datalab.backend import get_backend
+from calibrion_datalab.component import Fix, Registry
+from calibrion_datalab.dataset import Dataset
+from calibrion_datalab.findings import RepairLog, Report
+from calibrion_datalab.repair.drop import Dedupe, DropFlagged
 
 FIXES: Registry[Fix] = Registry("fix")
 FIXES.add(Dedupe, DropFlagged)

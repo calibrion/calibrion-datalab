@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from calibrion.backend import get_backend
-from calibrion.component import Check, Registry
-from calibrion.dataset import Dataset
-from calibrion.findings import CheckSummary, Report
-from calibrion.quality.structure import (
+from calibrion_datalab.backend import get_backend
+from calibrion_datalab.component import Check, Registry
+from calibrion_datalab.dataset import Dataset
+from calibrion_datalab.findings import CheckSummary, Report
+from calibrion_datalab.quality.structure import (
     EmptyField,
     ExactDuplicate,
     LengthOutlier,

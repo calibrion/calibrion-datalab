@@ -1,12 +1,12 @@
 [project]
-name = "calibrion"
+name = "calibrion-datalab"
 version = "0.2.0.dev0"
-description = "Calibrion Data Lab: assess, repair, adapt, and build training datasets before you train."
+description = "Calibrion Data Lab: methods for measuring the quality of training data, with the studies that use them."
 readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "Meghdad Farahmand", email = "meghdad@calibrion.ai" }]
 requires-python = ">=3.11"
-keywords = ["datasets", "data-quality", "fine-tuning", "llm", "post-training"]
+keywords = ["datasets", "data-quality", "annotator-agreement", "fine-tuning", "llm", "post-training"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Developers",
@@ -18,13 +18,8 @@ classifiers = [
 # `datasets` (Arrow) is the row store for every source, not just the Hub.
 dependencies = ["datasets>=2.19"]
 
-[project.optional-dependencies]
-embeddings = ["sentence-transformers>=3.0", "numpy>=1.26"]
-llm = ["litellm>=1.40"]
-all = ["calibrion[embeddings,llm]"]
-
 [project.scripts]
-calibrion = "calibrion.cli:main"
+calibrion-datalab = "calibrion_datalab.cli:main"
 
 [project.urls]
 Homepage = "https://www.calibrion.ai/data-lab"
@@ -32,6 +27,9 @@ Repository = "https://github.com/calibrion/calibrion-datalab"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
+# What the studies need on top of the package. They are not part of what gets published:
+# only src/calibrion_datalab is built into the package.
+studies = ["matplotlib>=3.8", "pandas>=2.2", "seaborn>=0.13", "tabulate>=0.9"]
 
 [build-system]
 requires = ["uv_build>=0.8.10,<0.9.0"]
@@ -39,6 +37,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["studies"]
 target-version = "py311"
 
 [tool.pytest.ini_options]

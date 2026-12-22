@@ -6,8 +6,8 @@ import math
 import re
 from collections import Counter
 
-from calibrion.component import Selector
-from calibrion.dataset import Dataset
+from calibrion_datalab.component import Selector
+from calibrion_datalab.dataset import Dataset
 
 _TOKEN = re.compile(r"[a-z0-9]{2,}")
 _STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are",

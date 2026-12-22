@@ -1,5 +1,5 @@
 """The abstractions: Component and its three kinds (Check, Fix, Selector), plus the
-Registry that finds them by name. Everything pluggable in calibrion subclasses one
+Registry that finds them by name. Everything pluggable in calibrion_datalab subclasses one
 of these."""
 
 from __future__ import annotations
@@ -9,8 +9,8 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar
 
 if TYPE_CHECKING:
-    from calibrion.dataset import Dataset, Row
-    from calibrion.findings import Change, Finding, Report
+    from calibrion_datalab.dataset import Dataset, Row
+    from calibrion_datalab.findings import Change, Finding, Report
 
 
 class Component(ABC):

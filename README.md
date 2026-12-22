@@ -1,69 +1,68 @@
-# calibrion
+# Calibrion Data Lab
 
-**Calibrion Data Lab.** Assess, repair, adapt, and build training datasets before you train models.
+Methods for measuring the quality of training data, and the studies we ran with them.
 
-Models are programmed by their data, and few debug the data before they run it. `calibrion` providers the right tools and methods to audit, analyze repair, your dataset before you use it for training or as evaluation benchmark.
+Models are programmed by their data. This repository is where we work out, on public
+datasets, which measurements actually tell good training data from bad. Each study is
+published with the code that produced its numbers, so anyone can rerun it or apply the
+same method to their own data.
+
+## What is here
+
+```
+src/calibrion_datalab/   the package: the methods, as plain functions
+studies/                 one folder per study, each using the package
+```
+
+| Study | Dataset | Question | Write-up |
+|---|---|---|---|
+| [helpsteer3](studies/helpsteer3) | `nvidia/HelpSteer3` | How far do the annotators agree on the preference they gave? | [Training on the pairs annotators are certain about](https://www.calibrion.ai/blog/helpsteer3-training-on-the-pairs-annotators-are-certain-about) |
+
+## Use a method on your own data
+
+Not on PyPI yet. Install from GitHub:
 
 ```bash
-pip install calibrion
-pip install "calibrion[all]"     # + embeddings and LLM judges
+pip install "git+https://github.com/calibrion/calibrion-datalab"
 ```
 
 ```python
-from calibrion import Dataset
+from calibrion_datalab.agreement import fleiss_kappa, row_agreement
 
-ds = Dataset.from_hf("allenai/tulu-3-sft-mixture", split="train", limit=50_000)
-# or Dataset.from_file("train.parquet"), from_list(rows), from_pandas(df)
+# One row is the labels its raters gave.
+row_agreement([2, 2, 2])    # 1.0   all three agree
+row_agreement([1, 1, 2])    # 0.33  one pair of three agrees
+row_agreement([1, 2, 3])    # 0.0   no pair agrees
 
-report = ds.quality()                 # duplicates, empties, truncation, outliers, LLM jury
-print(report.to_markdown())
-
-fixed, log = ds.repair(report)        # new dataset + a log of every change
-subset = fixed.adapt(query="customer support for a bank", k=5_000)
-subset.to_jsonl("bank-support.jsonl")
+result = fleiss_kappa(rows)             # rows: a list of such lists
+result.kappa, result.rows, result.raters
 ```
 
-Or from the shell:
+| Module | What it measures | State |
+|---|---|---|
+| `agreement` | Agreement between raters on categorical labels, per row and per dataset (Fleiss' kappa) | Used in the HelpSteer3 study |
+
+## Run a study
 
 ```bash
-calibrion quality train.jsonl
-calibrion repair train.jsonl --report train.report.json
-calibrion adapt train.jsonl --query "customer support for a bank" -k 5000
+git clone https://github.com/calibrion/calibrion-datalab
+cd calibrion-datalab
+uv run --group studies studies/helpsteer3/study.py --stats
 ```
 
-## Four modules
+A study downloads its dataset from Hugging Face at a pinned revision and keeps it in its
+own `data/` folder, which is not committed. To add a study, see
+[studies/README.md](studies/README.md).
 
-| Module | What it does | Component | Status |
-|---|---|---|---|
-| `quality` | finds defects and returns a `Report` | `Check` | tier 1 checks |
-| `repair` | acts on a report and returns a new `Dataset` plus a `RepairLog` | `Fix` | drop, dedupe |
-| `adapt` | keeps the part of a large dataset that matches your domain | `Selector` | keyword |
-| `build` | turns raw material into rows that arrive with a quality report | `Generator` | designed, not started |
+## An earlier design, kept but not extended
 
-See [DESIGN.md](DESIGN.md) for the architecture, the full list of planned checks and
-fixes, and the build order.
-
-## Status
-
-Pre-alpha. About a thousand lines: the core objects, the local backend, the tier 1
-checks, the drop and dedupe fixes, and the keyword selector. Embedding checks, the LLM
-jury, and `build` are next. Everything in this repository is Apache 2.0.
-
-```
-src/calibrion/
-├── dataset.py       Dataset, Schema           the object everything takes and returns
-├── findings.py      Report, Finding, RepairLog, Change   plain-JSON outputs
-├── component.py     Component, Check, Fix, Selector, Registry   the abstractions
-├── backend.py       Backend protocol, LocalBackend        the open/paid seam
-├── config.py        ~/.calibrion/config.toml
-├── cli.py           calibrion quality | repair | adapt
-├── quality/         run() + CHECKS registry; structure.py holds the checks
-├── repair/          run() + FIXES registry;  drop.py holds the fixes
-└── adapt/           run() + SELECTORS registry; keyword.py holds the selector
-```
-
-To add a check: subclass `Check` in `quality/`, implement `run`, add it to `CHECKS`.
-Same pattern for a `Fix` or a `Selector`.
+The package also holds a `Dataset` object with `quality`, `repair` and `adapt`
+operations and a `calibrion-datalab` command, written in September 2026 before any study
+existed. Its checks are structural: empty fields, exact duplicates, a response equal to
+its prompt, length outliers, truncated responses. It works and is tested, and
+`Dataset.from_hf` / `Dataset.from_file` are handy loaders. We are not adding to it: a
+method now enters the package when a study has used it. [DESIGN.md](DESIGN.md) describes
+that design.
 
 ## Development
 
@@ -73,18 +72,5 @@ uv run pytest
 uv run ruff check src tests
 ```
 
-## Versioning and releases
-
-Versions follow [Semantic Versioning](https://semver.org) with
-[PEP 440](https://peps.python.org/pep-0440/) syntax for pre-releases. Before 1.0,
-minor bumps may break the API.
-
-```bash
-uv version --bump patch      # 0.2.0 -> 0.2.1   bug fixes
-uv version --bump minor      # 0.2.0 -> 0.3.0   new checks, fixes, selectors
-uv version --bump major      # 0.2.0 -> 1.0.0   breaking changes (after 1.0)
-uv version 0.3.0a1           # explicit pre-release
-```
-
-A pushed tag matching the version (`v0.3.0`) publishes to PyPI. Full steps in
-[RELEASING.md](RELEASING.md).
+Releases are described in [RELEASING.md](RELEASING.md). Everything in this repository is
+Apache 2.0.

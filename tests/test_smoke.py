@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from calibrion import Dataset, Report, Severity, load
-from calibrion.quality import CHECKS
-from calibrion.repair import FIXES
+from calibrion_datalab import Dataset, Report, Severity, load
+from calibrion_datalab.quality import CHECKS
+from calibrion_datalab.repair import FIXES
 
 
 def make_rows():

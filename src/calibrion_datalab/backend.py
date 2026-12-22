@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from calibrion.component import Component
-from calibrion.config import load_config
+from calibrion_datalab.component import Component
+from calibrion_datalab.config import load_config
 
 
 class Backend(Protocol):
