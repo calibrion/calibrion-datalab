@@ -18,7 +18,7 @@ import datasets as hfd
 import numpy as np
 
 if TYPE_CHECKING:
-    from calibrion.findings import RepairLog, Report
+    from calibrion_datalab.findings import RepairLog, Report
 
 Row = dict[str, Any]
 ID_FIELD = "_id"
@@ -242,20 +242,20 @@ class Dataset:
     # ---- operations: thin delegates, all logic lives in the modules ----
 
     def quality(self, checks: list | None = None, backend: str | None = None, **kw) -> Report:
-        from calibrion.quality import run
+        from calibrion_datalab.quality import run
 
         return run(self, checks=checks, backend=backend, **kw)
 
     def repair(self, report: Report, fixes: list | None = None,
                backend: str | None = None, **kw) -> tuple[Dataset, RepairLog]:
-        from calibrion.repair import run
+        from calibrion_datalab.repair import run
 
         return run(self, report, fixes=fixes, backend=backend, **kw)
 
     def adapt(self, query: str | None = None, examples: list[Row] | None = None,
               selector=None, k: int | None = None, threshold: float | None = None,
               backend: str | None = None, **kw) -> Dataset:
-        from calibrion.adapt import run
+        from calibrion_datalab.adapt import run
 
         return run(self, query=query, examples=examples, selector=selector, k=k,
                    threshold=threshold, backend=backend, **kw)

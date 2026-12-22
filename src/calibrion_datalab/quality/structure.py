@@ -7,9 +7,9 @@ import re
 import statistics
 from collections.abc import Iterable
 
-from calibrion.component import Check
-from calibrion.dataset import ID_FIELD, Dataset, flatten
-from calibrion.findings import Finding, Severity
+from calibrion_datalab.component import Check
+from calibrion_datalab.dataset import ID_FIELD, Dataset, flatten
+from calibrion_datalab.findings import Finding, Severity
 
 
 class EmptyField(Check):

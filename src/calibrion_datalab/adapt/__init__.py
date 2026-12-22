@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from calibrion.adapt.keyword import KeywordSelector
-from calibrion.backend import get_backend
-from calibrion.component import Registry, Selector
-from calibrion.dataset import Dataset, Row
+from calibrion_datalab.adapt.keyword import KeywordSelector
+from calibrion_datalab.backend import get_backend
+from calibrion_datalab.component import Registry, Selector
+from calibrion_datalab.dataset import Dataset, Row
 
 SELECTORS: Registry[Selector] = Registry("selector")
 SELECTORS.add(KeywordSelector)

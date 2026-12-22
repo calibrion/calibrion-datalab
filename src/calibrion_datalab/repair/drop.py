@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from calibrion.component import Fix
-from calibrion.dataset import Dataset
-from calibrion.findings import Change, Report, Severity
+from calibrion_datalab.component import Fix
+from calibrion_datalab.dataset import Dataset
+from calibrion_datalab.findings import Change, Report, Severity
 
 
 class Dedupe(Fix):

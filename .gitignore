@@ -9,3 +9,10 @@ __pycache__/
 .calibrion/
 *.report.json
 .DS_Store
+
+# Studies download their data and draw their figures; neither is kept in the repo
+studies/*/data/
+studies/*/figures/
+
+# Local notes
+prompt_ideation.txt
