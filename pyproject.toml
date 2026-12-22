@@ -4,7 +4,7 @@ version = "0.2.0.dev0"
 description = "Calibrion Data Lab: methods for measuring the quality of training data, with the studies that use them."
 readme = "README.md"
 license = "Apache-2.0"
-authors = [{ name = "Meghdad Farahmand", email = "meghdad@calibrion.ai" }]
+authors = [{ name = "Mehrdad Farahmand", email = "mehrdad@calibrion.ai" }]
 requires-python = ">=3.11"
 keywords = ["datasets", "data-quality", "annotator-agreement", "fine-tuning", "llm", "post-training"]
 classifiers = [
@@ -13,6 +13,9 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 # `datasets` (Arrow) is the row store for every source, not just the Hub.
@@ -24,6 +27,8 @@ calibrion-datalab = "calibrion_datalab.cli:main"
 [project.urls]
 Homepage = "https://www.calibrion.ai/data-lab"
 Repository = "https://github.com/calibrion/calibrion-datalab"
+Issues = "https://github.com/calibrion/calibrion-datalab/issues"
+Blog = "https://www.calibrion.ai/blog"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
