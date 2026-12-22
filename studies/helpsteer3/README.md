@@ -9,7 +9,8 @@ trains on `overall_preference`, their rounded mean.
 **Question.** If the seven points are read as labels, how often do the annotators of a pair
 give the same one, and what is left when only the pairs they agree on are kept?
 
-**Write-up.** [Training on the pairs annotators are certain about](https://www.calibrion.ai/blog/helpsteer3-training-on-the-pairs-annotators-are-certain-about)
+**Write-up.** "Training on the pairs annotators are certain about", in preparation for
+the [Calibrion blog](https://www.calibrion.ai/blog).
 
 ## Run it
 

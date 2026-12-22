@@ -6,7 +6,7 @@ row by row, whether the annotators gave the same one.
 
     uv run --group studies studies/helpsteer3/study.py --stats
 
-The write-up: https://www.calibrion.ai/blog/helpsteer3-training-on-the-pairs-annotators-are-certain-about
+The write-up is in preparation for https://www.calibrion.ai/blog
 """
 
 import argparse
